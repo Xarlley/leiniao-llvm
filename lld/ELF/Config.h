@@ -246,6 +246,7 @@ struct Config {
   bool ltoEmitAsm;
   bool ltoUniqueBasicBlockSectionNames;
   bool ltoWholeProgramVisibility;
+  bool mbrainc;
   bool mergeArmExidx;
   bool mipsN32Abi = false;
   bool mmapOutputFile;

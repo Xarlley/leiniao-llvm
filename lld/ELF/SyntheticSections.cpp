@@ -3749,6 +3749,11 @@ template <typename ELFT> void elf::writeEhdr(uint8_t *buf, Partition &part) {
     eHdr->e_phoff = sizeof(typename ELFT::Ehdr);
     eHdr->e_phentsize = sizeof(typename ELFT::Phdr);
   }
+
+  // the --mbrainc opt exist
+  if (config->emachine == EM_RISCV && config->mbrainc){
+    eHdr->e_machine = EM_BRAINC;
+  }
 }
 
 template <typename ELFT> void elf::writePhdrs(uint8_t *buf, Partition &part) {

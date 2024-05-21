@@ -407,6 +407,8 @@ defm section_start: Eq<"section-start", "Set address of section">,
 
 def shared: F<"shared">, HelpText<"Build a shared object">;
 
+def mbrainc: F<"mbrainc">, HelpText<"Build a mbrainc riscv elf object">;
+
 defm soname: Eq<"soname", "Set DT_SONAME">;
 
 defm sort_section:

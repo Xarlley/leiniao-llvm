@@ -1238,6 +1238,7 @@ static void readConfigs(opt::InputArgList &args) {
                    OPT_no_lto_unique_basic_block_section_names, false);
   config->mapFile = args.getLastArgValue(OPT_Map);
   config->mipsGotSize = args::getInteger(args, OPT_mips_got_size, 0xfff0);
+  config->mbrainc = args.hasArg(OPT_mbrainc);
   config->mergeArmExidx =
       args.hasFlag(OPT_merge_exidx_entries, OPT_no_merge_exidx_entries, true);
   config->mmapOutputFile =
@@ -1406,6 +1407,10 @@ static void readConfigs(opt::InputArgList &args) {
       if (remapInputs(line, filename + ":" + Twine(lineno + 1)))
         break;
   }
+  
+  //  if the outputelf type is .o or .so, and the --mbrainc is used, set mbrainc = false
+  if ((config->shared || config->relocatable) && config->mbrainc)
+    config->mbrainc = false;
 
   for (opt::Arg *arg : args.filtered(OPT_shuffle_sections)) {
     constexpr StringRef errPrefix = "--shuffle-sections=: ";
