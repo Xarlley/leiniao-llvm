@@ -360,6 +360,49 @@ enum NodeType : unsigned {
   //  vfirst.m with additional mask and VL operands.
   VFIRST_VL,
 
+  // RVNE
+  LW_WV,
+  LD_WV,
+  LW_SV,
+  LD_SV,
+  LD_V,
+
+  SW_V,
+  SD_V,
+
+  LA_WV,
+  LA_SV,
+
+  MOVW_V,
+  MOVD_V,
+  MOVD_G,
+  MOVW_WV,
+  MOVD_WV,
+  MOVW_SV,
+  MOVD_SV,
+
+  MOVW_SO,
+  MOVA_SO,
+
+  ACCH,
+  ACCA,
+  ACCM,
+  DOTH,
+  DOTA,
+
+  UPDS,
+  UPDG,
+  UPDA,
+
+  MAC_NS,
+
+  CLRS_NS,
+  CLRG_NS,
+  CLRA_NS,
+  CLRA_V,
+
+  SYNC,
+
   // Reads value of CSR.
   // The first operand is a chain pointer. The second specifies address of the
   // required CSR. Two results are produced, the read value and the new chain

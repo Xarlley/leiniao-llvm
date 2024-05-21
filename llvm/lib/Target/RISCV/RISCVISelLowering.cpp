@@ -527,6 +527,11 @@ RISCVTargetLowering::RISCVTargetLowering(const TargetMachine &TM,
   if (Subtarget.is64Bit())
     setOperationAction(ISD::INTRINSIC_WO_CHAIN, MVT::i32, Custom);
 
+  if (Subtarget.is64Bit() && Subtarget.hasStdExtZne()){
+    setOperationAction({ISD::INTRINSIC_WO_CHAIN, ISD::INTRINSIC_VOID, 
+                        ISD::INTRINSIC_W_CHAIN}, MVT::i32, Custom);
+  }
+
   if (Subtarget.hasStdExtZicbop()) {
     setOperationAction(ISD::PREFETCH, MVT::Other, Legal);
   }
@@ -7336,6 +7341,178 @@ SDValue RISCVTargetLowering::LowerINTRINSIC_W_CHAIN(SDValue Op,
   switch (IntNo) {
   default:
     break;
+  case Intrinsic::riscv_get_vtr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getConstant(8UL << 32, DL, MVT::i64);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_rpr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getConstant(9UL << 32, DL, MVT::i64);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_lpr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getConstant(10UL << 32, DL, MVT::i64);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_rvr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getConstant(11UL << 32, DL, MVT::i64);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_rcr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getConstant(12UL << 32, DL, MVT::i64);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_wvr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(0UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_svr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(1UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_sor_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(2UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_ncr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(3UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_nvr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(4UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_nsr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(5UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_npr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(6UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
+  case Intrinsic::riscv_get_ntr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(7UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_G, DL, VTs, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+  }
   case Intrinsic::riscv_masked_strided_load: {
     SDLoc DL(Op);
     MVT XLenVT = Subtarget.getXLenVT();
@@ -7456,6 +7633,884 @@ SDValue RISCVTargetLowering::LowerINTRINSIC_VOID(SDValue Op,
   switch (IntNo) {
   default:
     break;
+  case Intrinsic::riscv_clear_nsr_1: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = Op.getOperand(2);
+      arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, arg1);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::CLRS_NS, DL, MVT::Other, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_clear_nsr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = Op.getOperand(2);
+      arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, arg1);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::CLRG_NS, DL, MVT::Other, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_clear_nsr_1024: {
+      SDLoc DL(Op);
+      SDValue Chain = Op.getOperand(0);
+      // SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      // SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      // SDValue Res = DAG.getNode(RISCVISD::CLRA_NS, DL, MVT::Other, 
+      //                           Chain, fence.getValue(1));
+      SDValue Res = DAG.getNode(RISCVISD::CLRA_NS, DL, MVT::Other, Chain);
+      return Res;
+    }
+  case Intrinsic::riscv_clear_all_1024: {
+      SDLoc DL(Op);
+      SDValue Chain = Op.getOperand(0);
+      // SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      // SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      // SDValue Res = DAG.getNode(RISCVISD::CLRA_V, DL, MVT::Other, 
+      //                           Chain, fence.getValue(1));
+      SDValue Res = DAG.getNode(RISCVISD::CLRA_V, DL, MVT::Other, Chain);
+      return Res;
+    }
+  case Intrinsic::riscv_set_vtr_32:
+  case Intrinsic::riscv_set_rpr_32:
+  case Intrinsic::riscv_set_lpr_32:
+  case Intrinsic::riscv_set_rvr_32:
+  case Intrinsic::riscv_set_rcr_32:  {
+    uint64_t reg_type;
+    switch(IntNo) {
+    default:
+      break;
+    case Intrinsic::riscv_set_vtr_32: 
+      reg_type = 8;
+      break;
+    case Intrinsic::riscv_set_rpr_32: 
+      reg_type = 9;
+      break;
+    case Intrinsic::riscv_set_lpr_32: {
+      reg_type = 10;
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      // optimize if all imm operand
+      int ImmNum = 2;
+      auto *C = dyn_cast<ConstantSDNode>(Op.getOperand(ImmNum));
+      for(ImmNum = 3; ImmNum <= 8; ImmNum++) {
+        if (!C) 
+          break;
+        C = dyn_cast<ConstantSDNode>(Op.getOperand(ImmNum));
+      }
+      if (ImmNum == 9) {
+        uint64_t next_index = cast<ConstantSDNode>(Op.getOperand(3))->getZExtValue();
+        uint64_t shift_index = next_index << 25;
+        /* shift_index = weight_shift << 25 | V_shift << 20 | I_shift << 15 |
+                         rnd_V_shift << 10 | rnd_I_shift << 5 | V_I_shift */
+        for(auto i = 4; i <= 8; i++) {
+          next_index = cast<ConstantSDNode>(Op.getOperand(i))->getZExtValue();
+          shift_index |= next_index << (40 - i * 5);  
+        }
+        SDValue arg1 = DAG.getConstant(shift_index, DL, MVT::i64);
+        uint64_t reg_index = cast<ConstantSDNode>(Op.getOperand(2))->getZExtValue();
+        SDValue arg2 = DAG.getConstant((reg_type << 32) | reg_index, DL, MVT::i64);
+        SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+        SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+        SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                  Chain, arg1, arg2, fence.getValue(1));
+        return Res;
+      }
+      else {
+        SDValue arg1 = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+        arg1 = DAG.getNode(ISD::SHL, DL, XLenVT, arg1, DAG.getConstant(25, DL, XLenVT));
+        for(auto i = 4; i <= 8; i++) {
+          arg1 = DAG.getNode(ISD::OR, DL, XLenVT, arg1, 
+                   DAG.getNode(ISD::SHL, DL, XLenVT, 
+                     DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(i)), 
+                     DAG.getConstant(40 - i * 5, DL, XLenVT)));
+        }
+        SDValue arg2 = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+        arg2 = DAG.getNode(ISD::OR, DL, XLenVT, arg2, 
+                 DAG.getConstant(reg_type << 32, DL, XLenVT));
+        SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+        SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+        SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                  Chain, arg1, arg2, fence.getValue(1));
+        return Res; 
+      }
+    }
+    case Intrinsic::riscv_set_rvr_32: 
+      reg_type = 11;
+      break;  
+    case Intrinsic::riscv_set_rcr_32: 
+      reg_type = 12;
+      break;
+    }
+    SDLoc DL(Op);
+    MVT XLenVT = Subtarget.getXLenVT();
+    SDValue Chain = Op.getOperand(0);
+    SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+    SDValue arg2;
+    // optimize index if imm operand
+    if (auto *C = dyn_cast<ConstantSDNode>(Op.getOperand(2))) {
+      uint64_t reg_index = C->getZExtValue();
+      arg2 = DAG.getConstant((reg_type << 32) | reg_index, DL, MVT::i64);
+    }
+    else {
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_index, 
+             DAG.getConstant(reg_type << 32, DL, XLenVT));
+    }
+    SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+    SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+    SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                              Chain, arg1, arg2, fence.getValue(1));
+    return Res;
+  }
+  case Intrinsic::riscv_set_vtr_64: 
+  case Intrinsic::riscv_set_rpr_64:
+  case Intrinsic::riscv_set_lpr_64:
+  case Intrinsic::riscv_set_rvr_64:
+  case Intrinsic::riscv_set_rcr_64: {
+    uint64_t reg_type;
+    switch(IntNo) {
+    default:
+      break;
+    case Intrinsic::riscv_set_vtr_64: 
+      reg_type = 8;
+      break;
+    case Intrinsic::riscv_set_rpr_64: 
+      reg_type = 9;
+      break;
+    case Intrinsic::riscv_set_lpr_64: {
+      reg_type = 10;
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1;
+      // optimize if all imm operand
+      int ImmNum = 2;
+      auto *C = dyn_cast<ConstantSDNode>(Op.getOperand(ImmNum));
+      for(ImmNum = 3; ImmNum <= 13; ImmNum++) {
+        if (!C) 
+          break;
+        C = dyn_cast<ConstantSDNode>(Op.getOperand(ImmNum));
+      }
+      if (ImmNum == 14) {
+        uint64_t next_index = cast<ConstantSDNode>(Op.getOperand(2))->getZExtValue();
+        uint64_t shift_index = next_index << 25;
+        /* 64bit: 00 weight_shift_excited ... 00 weight_shift_inhibit ... V_I_shift_inhibit */
+        for(int i = 3; i <= 7; i++) {
+          next_index = cast<ConstantSDNode>(Op.getOperand(i))->getZExtValue();
+          shift_index |= next_index << (35 - i * 5);  
+        }
+        for(int i = 8; i <= 13; i++) {
+          next_index = cast<ConstantSDNode>(Op.getOperand(i))->getZExtValue();
+          shift_index |= next_index << (97 - i * 5);  
+        }
+        arg1 = DAG.getConstant(shift_index, DL, XLenVT);
+      }
+      else {
+        arg1 = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+        arg1 = DAG.getNode(ISD::SHL, DL, XLenVT, arg1, DAG.getConstant(25, DL, XLenVT));
+        for(auto i = 3; i <= 7; i++) {
+          arg1 = DAG.getNode(ISD::OR, DL, XLenVT, arg1, 
+                  DAG.getNode(ISD::SHL, DL, XLenVT, 
+                    DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(i)), 
+                    DAG.getConstant(35 - i * 5, DL, XLenVT)));
+        }
+        for(auto i = 8; i <= 13; i++) {
+          arg1 = DAG.getNode(ISD::OR, DL, XLenVT, arg1, 
+                  DAG.getNode(ISD::SHL, DL, XLenVT, 
+                    DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(i)), 
+                    DAG.getConstant(97 - i * 5, DL, XLenVT)));
+        }                                                                               
+      }
+      uint64_t reg_index = 0;
+      SDValue arg2 = DAG.getConstant((reg_type << 32) | reg_index, DL, XLenVT);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+    case Intrinsic::riscv_set_rvr_64: 
+      reg_type = 11;
+      break;  
+    case Intrinsic::riscv_set_rcr_64: 
+      reg_type = 12;
+      break;
+    }
+    SDLoc DL(Op);
+    MVT XLenVT = Subtarget.getXLenVT();
+    SDValue Chain = Op.getOperand(0);
+    SDValue arg1;
+    auto *C1 = dyn_cast<ConstantSDNode>(Op.getOperand(2));
+    auto *C2 = dyn_cast<ConstantSDNode>(Op.getOperand(3));
+    // optimize if imm operand
+    if (C1 && C2) {
+      uint64_t arg_inhibit = C1->getZExtValue();
+      uint64_t arg_excited = C2->getZExtValue();
+      arg1 = DAG.getConstant((arg_excited << 32) | arg_inhibit, DL, MVT::i64);
+    }
+    else if(C2) {
+      SDValue arg_inhibit = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      uint64_t arg_excited = C2->getZExtValue();
+      arg1 = DAG.getNode(ISD::OR, DL, XLenVT, arg_inhibit, 
+                         DAG.getConstant(arg_excited << 32, DL, XLenVT));
+    }
+    else {
+      SDValue arg_inhibit = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg_excited = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      arg1 = DAG.getNode(ISD::OR, DL, XLenVT, arg_inhibit, 
+             DAG.getNode(ISD::SHL, DL, XLenVT, arg_excited, 
+                         DAG.getConstant(32, DL, XLenVT)));
+    }
+    uint64_t reg_index = 0;
+    SDValue arg2 = DAG.getConstant((reg_type << 32) | reg_index, DL, MVT::i64);
+    SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+    SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+    SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                              Chain, arg1, arg2, fence.getValue(1));
+    return Res;
+    }
+  case Intrinsic::riscv_set_ntr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(7UL << 32, DL, MVT::i64); 
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_ntr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = Op.getOperand(3);
+      arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, arg1);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(7UL << 32, DL, MVT::i64); 
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_wv_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LW_WV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_wv_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_WV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_wv_512: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = Op.getOperand(3); // note: arg2 ~ data addr ~ rs1
+      // SDValue IsPrefetch = DAG.getConstant(0, DL, XLenVT);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LA_WV, DL, MVT::Other, 
+                                Chain, arg2, arg1, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_sv_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LW_SV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_sv_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_SV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_sv_512: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = Op.getOperand(3); 
+      // SDValue IsPrefetch = DAG.getConstant(0, DL, XLenVT);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LA_SV, DL, MVT::Other, 
+                                Chain, arg2, arg1, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_so_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(2UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_nc_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(3UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_nv_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(4UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_ns_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(5UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_load_np_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(6UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::LD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_so_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(2UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_so_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(2UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_nc_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(3UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_nc_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(3UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_nv_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(4UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_nv_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(4UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_ns_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(5UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_ns_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(5UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_np_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(6UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_save_np_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue reg_type = DAG.getConstant(6UL << 32, DL, MVT::i64); 
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDValue arg2 = Op.getOperand(3);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::SD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_acc_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue wvr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue svr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      wvr_index = DAG.getNode(ISD::SHL, DL, XLenVT, wvr_index, DAG.getConstant(32, DL, MVT::i64));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, wvr_index, svr_index);
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(4));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::ACCH, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_acc_128: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue wvr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue svr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      wvr_index = DAG.getNode(ISD::SHL, DL, XLenVT, wvr_index, DAG.getConstant(32, DL, MVT::i64));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, wvr_index, svr_index);
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(4));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::ACCA, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_acc_1024: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::ACCM, DL, MVT::Other, 
+                                Chain, arg1, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_dot_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue wvr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue svr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      wvr_index = DAG.getNode(ISD::SHL, DL, XLenVT, wvr_index, DAG.getConstant(32, DL, MVT::i64));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, wvr_index, svr_index);
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(4));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::DOTH, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_dot_128: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue wvr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue svr_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      wvr_index = DAG.getNode(ISD::SHL, DL, XLenVT, wvr_index, DAG.getConstant(32, DL, MVT::i64));
+      SDValue arg1 = DAG.getNode(ISD::OR, DL, XLenVT, wvr_index, svr_index);
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(4));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::DOTA, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_lif_1: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::UPDS, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_lif_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::UPDG, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_lif_1024: {
+      SDLoc DL(Op);
+      SDValue Chain = Op.getOperand(0);
+      // SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      // SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      // SDValue Res = DAG.getNode(RISCVISD::UPDA, DL, MVT::Other, 
+      //                           Chain, fence.getValue(1));
+      SDValue Res = DAG.getNode(RISCVISD::UPDA, DL, MVT::Other, Chain);
+      return Res;
+    }
+  case Intrinsic::riscv_calc_mov_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_SO, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_calc_mov_1024: {
+      SDLoc DL(Op);
+      SDValue Chain = Op.getOperand(0);
+      // SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      // SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      // SDValue Res = DAG.getNode(RISCVISD::MOVA_SO, DL, MVT::Other, 
+      //                           Chain, fence.getValue(1));
+      SDValue Res = DAG.getNode(RISCVISD::MOVA_SO, DL, MVT::Other, Chain);
+      return Res;
+    }
+  case Intrinsic::riscv_calc_sync: {
+      SDLoc DL(Op);
+      SDValue Chain = Op.getOperand(0);
+      SDValue Res = DAG.getNode(RISCVISD::SYNC, DL, MVT::Other, Chain);
+      return Res;
+    }
+  case Intrinsic::riscv_set_wvr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_WV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_wvr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_WV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_svr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_SV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_svr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_SV, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_sor_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(2UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_sor_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(2UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_ncr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(3UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_ncr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(3UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_nvr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(4UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_nvr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(4UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_nsr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(5UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_nsr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(5UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_npr_32: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(6UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVW_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
+  case Intrinsic::riscv_set_npr_64: {
+      SDLoc DL(Op);
+      MVT XLenVT = Subtarget.getXLenVT();
+      SDValue Chain = Op.getOperand(0);
+      SDValue arg1 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, Op.getOperand(2));
+      SDValue reg_type = DAG.getConstant(6UL << 32, DL, MVT::i64);
+      SDValue reg_index = DAG.getNode(ISD::ZERO_EXTEND, DL, XLenVT, Op.getOperand(3));
+      SDValue arg2 = DAG.getNode(ISD::OR, DL, XLenVT, reg_type, reg_index);
+      SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+      SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+      SDValue Res = DAG.getNode(RISCVISD::MOVD_V, DL, MVT::Other, 
+                                Chain, arg1, arg2, fence.getValue(1));
+      return Res;
+    }
   case Intrinsic::riscv_masked_strided_store: {
     SDLoc DL(Op);
     MVT XLenVT = Subtarget.getXLenVT();
@@ -10114,6 +11169,29 @@ void RISCVTargetLowering::ReplaceNodeResults(SDNode *N,
     SDValue EltHi = DAG.getNode(RISCVISD::VMV_X_S, DL, XLenVT, LShr32);
 
     Results.push_back(DAG.getNode(ISD::BUILD_PAIR, DL, MVT::i64, EltLo, EltHi));
+    break;
+  }
+  case ISD::INTRINSIC_W_CHAIN: {
+    unsigned IntNo = cast<ConstantSDNode>(N->getOperand(1))->getZExtValue();
+    switch (IntNo) {
+    default:
+      llvm_unreachable("Don't know how to custom type legalize this intrinsic!");
+    case Intrinsic::riscv_calc_mac_8: {
+        MVT XLenVT = Subtarget.getXLenVT();
+        SDVTList VTs = DAG.getVTList(XLenVT, MVT::Other);
+        SDValue Chain = N->getOperand(0);
+        SDValue arg1 = N->getOperand(2);
+        SDValue arg2 = N->getOperand(3);
+        arg2 = DAG.getNode(ISD::ANY_EXTEND, DL, XLenVT, arg2);
+        SDVTList GlueTys = DAG.getVTList(MVT::Other, MVT::Glue);
+        SDValue fence = DAG.getNode(RISCVISD::SYNC, DL, GlueTys, Chain);
+        SDValue Res = DAG.getNode(RISCVISD::MAC_NS, DL, VTs, 
+                                  Chain, arg1, arg2, fence.getValue(1));
+        Results.push_back(DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, Res));
+        Results.push_back(Res.getValue(1)); // get chain
+        return; 
+    }
+    }
     break;
   }
   case ISD::INTRINSIC_WO_CHAIN: {
@@ -16264,6 +17342,38 @@ const char *RISCVTargetLowering::getTargetNodeName(unsigned Opcode) const {
   NODE_NAME_CASE(VSEXT_VL)
   NODE_NAME_CASE(VZEXT_VL)
   NODE_NAME_CASE(VCPOP_VL)
+  NODE_NAME_CASE(LW_WV)
+  NODE_NAME_CASE(LD_WV)
+  NODE_NAME_CASE(LW_SV)
+  NODE_NAME_CASE(LD_SV)
+  NODE_NAME_CASE(LD_V)
+  NODE_NAME_CASE(SW_V)
+  NODE_NAME_CASE(SD_V)
+  NODE_NAME_CASE(LA_WV)
+  NODE_NAME_CASE(LA_SV)
+  NODE_NAME_CASE(MOVW_V)
+  NODE_NAME_CASE(MOVD_V)
+  NODE_NAME_CASE(MOVD_G)
+  NODE_NAME_CASE(MOVW_WV)
+  NODE_NAME_CASE(MOVD_WV)
+  NODE_NAME_CASE(MOVW_SV)
+  NODE_NAME_CASE(MOVD_SV)
+  NODE_NAME_CASE(MOVW_SO)
+  NODE_NAME_CASE(MOVA_SO)
+  NODE_NAME_CASE(ACCH)
+  NODE_NAME_CASE(ACCA)
+  NODE_NAME_CASE(ACCM)
+  NODE_NAME_CASE(DOTH)
+  NODE_NAME_CASE(DOTA)
+  NODE_NAME_CASE(UPDS)
+  NODE_NAME_CASE(UPDG)
+  NODE_NAME_CASE(UPDA)
+  NODE_NAME_CASE(MAC_NS)
+  NODE_NAME_CASE(CLRS_NS)
+  NODE_NAME_CASE(CLRG_NS)
+  NODE_NAME_CASE(CLRA_NS)
+  NODE_NAME_CASE(CLRA_V)
+  NODE_NAME_CASE(SYNC)
   NODE_NAME_CASE(VFIRST_VL)
   NODE_NAME_CASE(READ_CSR)
   NODE_NAME_CASE(WRITE_CSR)

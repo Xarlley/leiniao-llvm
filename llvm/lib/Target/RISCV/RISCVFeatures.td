@@ -10,6 +10,13 @@
 // RISC-V subtarget features and instruction predicates.
 //===----------------------------------------------------------------------===//
 
+def FeatureStdExtZne
+    : SubtargetFeature<"zne", "HasStdExtZne", "true",
+                       "'Zne' (neuromorphic extension Instructions)">;
+def HasStdExtZne : Predicate<"Subtarget->hasStdExtZne()">,
+                             AssemblerPredicate<(all_of FeatureStdExtZne),
+                             "'Zne' (neuromorphic extension Instructions)">;
+
 def FeatureStdExtZicsr
     : SubtargetFeature<"zicsr", "HasStdExtZicsr", "true",
                        "'zicsr' (CSRs)">;

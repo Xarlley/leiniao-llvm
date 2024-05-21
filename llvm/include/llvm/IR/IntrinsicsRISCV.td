@@ -1837,6 +1837,169 @@ def int_riscv_sm3p1      : ScalarCryptoGprIntrinsic32;
 } // TargetPrefix = "riscv"
 
 //===----------------------------------------------------------------------===//
+// Zne
+// RVNE(RISC-V Neuromorphic Extension) instructions supported.
+
+let TargetPrefix = "riscv" in {
+class RVNEClearNoArg
+      : Intrinsic<[], [], 
+                  [IntrHasSideEffects]>;
+
+class RVNEClearOneArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNEReadNoArg
+      : Intrinsic<[llvm_anyint_ty], 
+                  [], 
+                  [IntrHasSideEffects]>;
+
+class RVNEReadOneArg
+      : Intrinsic<[llvm_anyint_ty], 
+                  [llvm_anyint_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNEWriteTwoArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty, llvm_anyint_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNEWriteTwoArgConst
+      : Intrinsic<[], 
+                  [llvm_i32_ty, llvm_i32_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNEWriteSevenArgConst
+      : Intrinsic<[], 
+                  [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty, llvm_i32_ty,
+                   llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNEWriteTwelveArgConst
+      : Intrinsic<[], 
+                  [llvm_i32_ty, llvm_i32_ty, llvm_i32_ty, llvm_i32_ty,
+                   llvm_i32_ty, llvm_i32_ty, llvm_i32_ty, llvm_i32_ty,
+                   llvm_i32_ty, llvm_i32_ty, llvm_i32_ty, llvm_i32_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNELoadTwoArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty, llvm_anyptr_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNESaveTwoArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty, llvm_anyptr_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNECalcNoArg
+      : Intrinsic<[], [],
+                  [IntrHasSideEffects]>;
+
+class RVNECalcOneArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNECalcTwoArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty, LLVMMatchType<0>], 
+                  [IntrHasSideEffects]>;
+
+class RVNECalcTwoArgReturn
+      : Intrinsic<[llvm_anyint_ty], 
+                  [llvm_anyint_ty, llvm_anyint_ty], 
+                  [IntrHasSideEffects]>;
+
+class RVNECalcThreeArg
+      : Intrinsic<[], 
+                  [llvm_anyint_ty, LLVMMatchType<0>, LLVMMatchType<0>], 
+                  [IntrHasSideEffects]>;
+
+def int_riscv_clear_nsr_1    : RVNEClearOneArg;
+def int_riscv_clear_nsr_32   : RVNEClearOneArg;
+def int_riscv_clear_nsr_1024 : RVNEClearNoArg;
+def int_riscv_clear_all_1024 : RVNEClearNoArg;
+def int_riscv_set_vtr_32     : RVNEWriteTwoArgConst;
+def int_riscv_set_vtr_64     : RVNEWriteTwoArgConst;
+def int_riscv_set_rpr_32     : RVNEWriteTwoArgConst;
+def int_riscv_set_rpr_64     : RVNEWriteTwoArgConst;
+def int_riscv_set_lpr_32     : RVNEWriteSevenArgConst;
+def int_riscv_set_lpr_64     : RVNEWriteTwelveArgConst;
+def int_riscv_set_rvr_32     : RVNEWriteTwoArgConst;
+def int_riscv_set_rvr_64     : RVNEWriteTwoArgConst;
+def int_riscv_set_rcr_32     : RVNEWriteTwoArgConst;
+def int_riscv_set_rcr_64     : RVNEWriteTwoArgConst;
+def int_riscv_set_ntr_32     : RVNEWriteTwoArg;
+def int_riscv_set_ntr_64     : RVNEWriteTwoArg;
+
+def int_riscv_load_wv_32     : RVNELoadTwoArg;
+def int_riscv_load_wv_64     : RVNELoadTwoArg;
+def int_riscv_load_wv_512    : RVNELoadTwoArg;
+def int_riscv_load_sv_32     : RVNELoadTwoArg;
+def int_riscv_load_sv_64     : RVNELoadTwoArg;
+def int_riscv_load_sv_512    : RVNELoadTwoArg;
+def int_riscv_load_so_64     : RVNELoadTwoArg;
+def int_riscv_load_nc_64     : RVNELoadTwoArg;
+def int_riscv_load_nv_64     : RVNELoadTwoArg;
+def int_riscv_load_ns_64     : RVNELoadTwoArg;
+def int_riscv_load_np_64     : RVNELoadTwoArg;
+
+def int_riscv_save_so_32     : RVNESaveTwoArg;
+def int_riscv_save_so_64     : RVNESaveTwoArg;
+def int_riscv_save_nc_32     : RVNESaveTwoArg;
+def int_riscv_save_nc_64     : RVNESaveTwoArg;
+def int_riscv_save_nv_32     : RVNESaveTwoArg;
+def int_riscv_save_nv_64     : RVNESaveTwoArg;
+def int_riscv_save_ns_32     : RVNESaveTwoArg;
+def int_riscv_save_ns_64     : RVNESaveTwoArg;
+def int_riscv_save_np_32     : RVNESaveTwoArg;
+def int_riscv_save_np_64     : RVNESaveTwoArg;
+
+def int_riscv_calc_acc_32    : RVNECalcThreeArg;
+def int_riscv_calc_acc_128   : RVNECalcThreeArg;
+def int_riscv_calc_acc_1024 : RVNECalcOneArg;
+def int_riscv_calc_dot_32    : RVNECalcThreeArg;
+def int_riscv_calc_dot_128   : RVNECalcThreeArg;
+def int_riscv_calc_lif_1     : RVNECalcTwoArg;
+def int_riscv_calc_lif_32    : RVNECalcTwoArg;
+def int_riscv_calc_lif_1024  : RVNECalcNoArg;
+def int_riscv_calc_mac_8     : RVNECalcTwoArgReturn;
+def int_riscv_calc_mov_32    : RVNECalcTwoArg;
+def int_riscv_calc_mov_1024  : RVNECalcNoArg;
+def int_riscv_calc_sync      : RVNECalcNoArg;
+
+def int_riscv_get_vtr_64     : RVNEReadNoArg;
+def int_riscv_get_rpr_64     : RVNEReadNoArg;
+def int_riscv_get_lpr_64     : RVNEReadNoArg;
+def int_riscv_get_rvr_64     : RVNEReadNoArg;
+def int_riscv_get_rcr_64     : RVNEReadNoArg;
+def int_riscv_get_wvr_64     : RVNEReadOneArg;
+def int_riscv_get_svr_64     : RVNEReadOneArg;
+def int_riscv_get_sor_64     : RVNEReadOneArg;
+def int_riscv_get_ncr_64     : RVNEReadOneArg;
+def int_riscv_get_nvr_64     : RVNEReadOneArg;
+def int_riscv_get_nsr_64     : RVNEReadOneArg;
+def int_riscv_get_npr_64     : RVNEReadOneArg;
+def int_riscv_get_ntr_64     : RVNEReadOneArg;
+def int_riscv_set_wvr_32     : RVNEWriteTwoArg;
+def int_riscv_set_wvr_64     : RVNEWriteTwoArg;
+def int_riscv_set_svr_32     : RVNEWriteTwoArg;
+def int_riscv_set_svr_64     : RVNEWriteTwoArg;
+def int_riscv_set_sor_32     : RVNEWriteTwoArg;
+def int_riscv_set_sor_64     : RVNEWriteTwoArg;
+def int_riscv_set_ncr_32     : RVNEWriteTwoArg;
+def int_riscv_set_ncr_64     : RVNEWriteTwoArg;
+def int_riscv_set_nvr_32     : RVNEWriteTwoArg;
+def int_riscv_set_nvr_64     : RVNEWriteTwoArg;
+def int_riscv_set_nsr_32     : RVNEWriteTwoArg;
+def int_riscv_set_nsr_64     : RVNEWriteTwoArg;
+def int_riscv_set_npr_32     : RVNEWriteTwoArg;
+def int_riscv_set_npr_64     : RVNEWriteTwoArg;
+} // TargetPrefix = "riscv"
+
+//===----------------------------------------------------------------------===//
 // Vendor extensions
 //===----------------------------------------------------------------------===//
 include "llvm/IR/IntrinsicsRISCVXTHead.td"

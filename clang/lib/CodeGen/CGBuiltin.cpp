@@ -20327,6 +20327,301 @@ Value *CodeGenFunction::EmitRISCVBuiltinExpr(unsigned BuiltinID,
     break;
   }
 
+    // Zne
+  case RISCV::BI__builtin_riscv_clear_nsr_1:
+    ID = Intrinsic::riscv_clear_nsr_1;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_clear_nsr_32:
+    ID = Intrinsic::riscv_clear_nsr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_clear_nsr_1024:
+    ID = Intrinsic::riscv_clear_nsr_1024;
+    break;
+  case RISCV::BI__builtin_riscv_clear_all_1024:
+    ID = Intrinsic::riscv_clear_all_1024;
+    break;
+  case RISCV::BI__builtin_riscv_set_vtr_32:
+    ID = Intrinsic::riscv_set_vtr_32;
+    break;
+  case RISCV::BI__builtin_riscv_set_vtr_64:
+    ID = Intrinsic::riscv_set_vtr_64;
+    break;
+  case RISCV::BI__builtin_riscv_set_rpr_32:
+    ID = Intrinsic::riscv_set_rpr_32;
+    break;
+  case RISCV::BI__builtin_riscv_set_rpr_64:
+    ID = Intrinsic::riscv_set_rpr_64;
+    break;
+  case RISCV::BI__builtin_riscv_set_lpr_32:
+    ID = Intrinsic::riscv_set_lpr_32;
+    break;
+  case RISCV::BI__builtin_riscv_set_lpr_64:
+    ID = Intrinsic::riscv_set_lpr_64;
+    break;
+  case RISCV::BI__builtin_riscv_set_rvr_32:
+    ID = Intrinsic::riscv_set_rvr_32;
+    break;
+  case RISCV::BI__builtin_riscv_set_rvr_64:
+    ID = Intrinsic::riscv_set_rvr_64;
+    break;
+  case RISCV::BI__builtin_riscv_set_rcr_32:
+    ID = Intrinsic::riscv_set_rcr_32;
+    break;
+  case RISCV::BI__builtin_riscv_set_rcr_64:
+    ID = Intrinsic::riscv_set_rcr_64;
+    break;
+  case RISCV::BI__builtin_riscv_set_ntr_32:
+    ID = Intrinsic::riscv_set_ntr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_ntr_64:
+    ID = Intrinsic::riscv_set_ntr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  
+  case RISCV::BI__builtin_riscv_load_wv_32:
+    ID = Intrinsic::riscv_load_wv_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_wv_64:
+    ID = Intrinsic::riscv_load_wv_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_wv_512:
+    ID = Intrinsic::riscv_load_wv_512;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_sv_32:
+    ID = Intrinsic::riscv_load_sv_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_sv_64:
+    ID = Intrinsic::riscv_load_sv_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_sv_512:
+    ID = Intrinsic::riscv_load_sv_512;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_so_64:
+    ID = Intrinsic::riscv_load_so_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_nc_64:
+    ID = Intrinsic::riscv_load_nc_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_nv_64:
+    ID = Intrinsic::riscv_load_nv_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_ns_64:
+    ID = Intrinsic::riscv_load_ns_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_load_np_64:
+    ID = Intrinsic::riscv_load_np_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+
+  case RISCV::BI__builtin_riscv_save_so_32:
+    ID = Intrinsic::riscv_save_so_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_so_64:
+    ID = Intrinsic::riscv_save_so_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_nc_32:
+    ID = Intrinsic::riscv_save_nc_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_nc_64:
+    ID = Intrinsic::riscv_save_nc_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_nv_32:
+    ID = Intrinsic::riscv_save_nv_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_nv_64:
+    ID = Intrinsic::riscv_save_nv_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_ns_32:
+    ID = Intrinsic::riscv_save_ns_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_ns_64:
+    ID = Intrinsic::riscv_save_ns_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_np_32:
+    ID = Intrinsic::riscv_save_np_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_save_np_64:
+    ID = Intrinsic::riscv_save_np_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+
+  case RISCV::BI__builtin_riscv_calc_acc_32:
+    ID = Intrinsic::riscv_calc_acc_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_acc_128:
+    ID = Intrinsic::riscv_calc_acc_128;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_acc_1024:
+    ID = Intrinsic::riscv_calc_acc_1024;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_dot_32:
+    ID = Intrinsic::riscv_calc_dot_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_dot_128:
+    ID = Intrinsic::riscv_calc_dot_128;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_lif_1:
+    ID = Intrinsic::riscv_calc_lif_1;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_lif_32:
+    ID = Intrinsic::riscv_calc_lif_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_lif_1024:
+    ID = Intrinsic::riscv_calc_lif_1024;
+    break;
+  case RISCV::BI__builtin_riscv_calc_mac_8:
+    ID = Intrinsic::riscv_calc_mac_8;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_mov_32:
+    ID = Intrinsic::riscv_calc_mov_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_calc_mov_1024:
+    ID = Intrinsic::riscv_calc_mov_1024;
+    break;
+  case RISCV::BI__builtin_riscv_calc_sync:
+    ID = Intrinsic::riscv_calc_sync;
+    break;
+
+  case RISCV::BI__builtin_riscv_get_vtr_64:
+    ID = Intrinsic::riscv_get_vtr_64;
+    IntrinsicTypes = {ResultType};
+    break;
+  case RISCV::BI__builtin_riscv_get_rpr_64:
+    ID = Intrinsic::riscv_get_rpr_64;
+    IntrinsicTypes = {ResultType};
+    break;
+  case RISCV::BI__builtin_riscv_get_lpr_64:
+    ID = Intrinsic::riscv_get_lpr_64;
+    IntrinsicTypes = {ResultType};
+    break;
+  case RISCV::BI__builtin_riscv_get_rvr_64:
+    ID = Intrinsic::riscv_get_rvr_64;
+    IntrinsicTypes = {ResultType};
+    break;
+  case RISCV::BI__builtin_riscv_get_rcr_64:
+    ID = Intrinsic::riscv_get_rcr_64;
+    IntrinsicTypes = {ResultType};
+    break;
+  case RISCV::BI__builtin_riscv_get_wvr_64:
+    ID = Intrinsic::riscv_get_wvr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_svr_64:
+    ID = Intrinsic::riscv_get_svr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_sor_64:
+    ID = Intrinsic::riscv_get_sor_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_ncr_64:
+    ID = Intrinsic::riscv_get_ncr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_nvr_64:
+    ID = Intrinsic::riscv_get_nvr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_nsr_64:
+    ID = Intrinsic::riscv_get_nsr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_npr_64:
+    ID = Intrinsic::riscv_get_npr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_get_ntr_64:
+    ID = Intrinsic::riscv_get_ntr_64;
+    IntrinsicTypes = {ResultType, ConvertType(E->getArg(0)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_wvr_32:
+    ID = Intrinsic::riscv_set_wvr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_wvr_64:
+    ID = Intrinsic::riscv_set_wvr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_svr_32:
+    ID = Intrinsic::riscv_set_svr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_svr_64:
+    ID = Intrinsic::riscv_set_svr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_sor_32:
+    ID = Intrinsic::riscv_set_sor_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_sor_64:
+    ID = Intrinsic::riscv_set_sor_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_ncr_32:
+    ID = Intrinsic::riscv_set_ncr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_ncr_64:
+    ID = Intrinsic::riscv_set_ncr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_nvr_32:
+    ID = Intrinsic::riscv_set_nvr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_nvr_64:
+    ID = Intrinsic::riscv_set_nvr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_nsr_32:
+    ID = Intrinsic::riscv_set_nsr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_nsr_64:
+    ID = Intrinsic::riscv_set_nsr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_npr_32:
+    ID = Intrinsic::riscv_set_npr_32;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+  case RISCV::BI__builtin_riscv_set_npr_64:
+    ID = Intrinsic::riscv_set_npr_64;
+    IntrinsicTypes = {ConvertType(E->getArg(0)->getType()), ConvertType(E->getArg(1)->getType())};
+    break;
+
   // Zk builtins
 
   // Zknh

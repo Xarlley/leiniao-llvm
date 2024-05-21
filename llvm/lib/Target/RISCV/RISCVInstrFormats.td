@@ -155,6 +155,8 @@ def OPC_JAL       : RISCVOpcode<"JAL",       0b1101111>;
 def OPC_SYSTEM    : RISCVOpcode<"SYSTEM",    0b1110011>;
 def OPC_OP_P      : RISCVOpcode<"OP_P",      0b1110111>;
 def OPC_CUSTOM_3  : RISCVOpcode<"CUSTOM_3",  0b1111011>;
+def OPC_OP_ZNE    : RISCVOpcode<"ZNE",       0b0101011>;
+// def OPC_XUANTIE   : RISCVOpcode<"XUANTIE",   0b0001011>;
 
 class RVInstCommon<dag outs, dag ins, string opcodestr, string argstr,
                    list<dag> pattern, InstFormat format> : Instruction {
@@ -268,6 +270,23 @@ class PseudoStore<string opcodestr, RegisterClass rsty = GPR>
   let isCodeGenOnly = 0;
   let isAsmParserOnly = 1;
 }
+
+// // Zne instructions
+// class RVInstZneSPM<bits<7> funct7, bits<3> funct3, RISCVOpcode opcode, dag outs,
+//               dag ins, string opcodestr, string argstr>
+//     : RVInst<outs, ins, opcodestr, argstr, [], InstFormatR> {
+//   bits<4> rs2;
+//   bits<5> rs1;
+//   // bits<1> imm1;
+
+//   let Inst{31-25} = funct7;
+//   let Inst{24} = 0b0; // flag: load stride from SPM
+//   let Inst{23-20} = rs2;
+//   let Inst{19-15} = rs1;
+//   let Inst{14-12} = funct3;
+//   let Inst{11-7} = 0b00000;
+//   let Opcode = opcode.Value;
+// }
 
 // Instruction formats are listed in the order they appear in the RISC-V
 // instruction set manual (R, I, S, B, U, J) with sub-formats (e.g. RVInstR4,
