@@ -530,6 +530,8 @@ RISCVTargetLowering::RISCVTargetLowering(const TargetMachine &TM,
   if (Subtarget.is64Bit() && Subtarget.hasStdExtZne()){
     setOperationAction({ISD::INTRINSIC_WO_CHAIN, ISD::INTRINSIC_VOID, 
                         ISD::INTRINSIC_W_CHAIN}, MVT::i32, Custom);
+    setOperationAction({ISD::INTRINSIC_W_CHAIN, ISD::INTRINSIC_VOID},
+                        MVT::Other, Custom);
   }
 
   if (Subtarget.hasStdExtZicbop()) {
