@@ -110,6 +110,7 @@ StringRef llvm::object::getELFRelocationTypeName(uint32_t Machine,
     }
     break;
   case ELF::EM_RISCV:
+  case ELF::EM_BRAINC:
     switch (Type) {
 #include "llvm/BinaryFormat/ELFRelocs/RISCV.def"
     default:
@@ -216,6 +217,7 @@ uint32_t llvm::object::getELFRelativeRelocationType(uint32_t Machine) {
   case ELF::EM_PPC64:
     return ELF::R_PPC64_RELATIVE;
   case ELF::EM_RISCV:
+  case ELF::EM_BRAINC:
     return ELF::R_RISCV_RELATIVE;
   case ELF::EM_S390:
     return ELF::R_390_RELATIVE;
@@ -269,6 +271,7 @@ StringRef llvm::object::getELFSectionTypeName(uint32_t Machine, unsigned Type) {
     switch (Type) { STRINGIFY_ENUM_CASE(ELF, SHT_MSP430_ATTRIBUTES); }
     break;
   case ELF::EM_RISCV:
+  case ELF::EM_BRAINC:
     switch (Type) { STRINGIFY_ENUM_CASE(ELF, SHT_RISCV_ATTRIBUTES); }
     break;
   case ELF::EM_AARCH64:
@@ -507,6 +510,7 @@ std::string ELFFile<ELFT>::getDynamicTagAsString(unsigned Arch,
     break;
 
   case ELF::EM_RISCV:
+  case ELF::EM_BRAINC:
     switch (Type) {
 #define RISCV_DYNAMIC_TAG(name, value) DYNAMIC_STRINGIFY_ENUM(name, value)
 #include "llvm/BinaryFormat/DynamicTags.def"

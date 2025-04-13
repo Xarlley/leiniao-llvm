@@ -346,6 +346,7 @@ Expected<SubtargetFeatures> ELFObjectFileBase::getFeatures() const {
   case ELF::EM_ARM:
     return getARMFeatures();
   case ELF::EM_RISCV:
+  case ELF::EM_BRAINC:
     return getRISCVFeatures();
   case ELF::EM_LOONGARCH:
     return getLoongArchFeatures();

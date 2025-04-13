@@ -31,6 +31,7 @@
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringSet.h"
 #include "llvm/ADT/Twine.h"
+#include "llvm/BinaryFormat/ELF.h"
 #include "llvm/DebugInfo/DWARF/DWARFContext.h"
 #include "llvm/DebugInfo/Symbolize/SymbolizableModule.h"
 #include "llvm/DebugInfo/Symbolize/Symbolize.h"
@@ -401,6 +402,20 @@ static const Target *getTarget(const ObjectFile *Obj) {
     auto Arch = Obj->getArch();
     if (Arch == Triple::arm || Arch == Triple::armeb)
       Obj->setARMSubArch(TheTriple);
+  }
+
+  if (const auto *ELFObj = dyn_cast<ELFObjectFileBase>(Obj)) {
+    uint16_t EMachine = ELFObj->getEMachine();
+    
+    // 处理自定义目标
+    if (EMachine == ELF::EM_BRAINC) {
+      // 根据 ELF 文件位数动态选择架构
+      if (auto *Elf32 = dyn_cast<ELFObjectFile<ELF32LE>>(ELFObj)) {
+        TheTriple.setArch(Triple::riscv32);
+      } else if (auto *Elf64 = dyn_cast<ELFObjectFile<ELF64LE>>(ELFObj)) {
+        TheTriple.setArch(Triple::riscv64);
+      }
+    }
   }
 
   // Get the target specific parser.
